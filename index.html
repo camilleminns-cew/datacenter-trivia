@@ -1,48 +1,131 @@
-
-<h2 class="sr-only">Interactive five-question trivia quiz about U.S. data centers</h2>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Center Trivia — Clean Energy Works</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  .trivia-wrap { max-width: 640px; margin: 0 auto; padding: 1rem 0; font-family: var(--font-sans); }
-  .q-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
-  .q-num { font-size: 12px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
-  .q-text { font-size: 16px; font-weight: 500; color: var(--color-text-primary); line-height: 1.5; margin-bottom: 16px; }
-  .opts { display: flex; flex-direction: column; gap: 8px; }
-  .opt-btn { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px 14px; font-size: 14px; color: var(--color-text-primary); cursor: pointer; text-align: left; transition: all 0.15s; line-height: 1.4; }
-  .opt-btn:hover:not(.picked) { border-color: var(--color-border-secondary); background: var(--color-background-primary); }
-  .opt-btn.correct { background: var(--color-background-success); border-color: var(--color-border-success); color: var(--color-text-success); }
-  .opt-btn.wrong { background: var(--color-background-danger); border-color: var(--color-border-danger); color: var(--color-text-danger); }
-  .opt-btn.reveal { background: var(--color-background-success); border-color: var(--color-border-success); color: var(--color-text-success); opacity: 0.7; }
-  .opt-btn.picked { cursor: default; }
-  .explain { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; margin-top: 12px; padding: 10px 12px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); display: none; }
-  .explain.show { display: block; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #1e415b; font-family: 'Lato', sans-serif; color: #f4f1ef; min-height: 100vh; padding: 2rem 1rem; }
+  .trivia-wrap { max-width: 640px; margin: 0 auto; }
+  .header { text-align: center; margin-bottom: 2rem; }
+  .header h1 { font-size: 22px; font-weight: 700; color: #f8c037; margin-bottom: 4px; }
+  .header p { font-size: 13px; color: #8badc4; }
   .score-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; }
-  .score-pill { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 6px 14px; font-size: 13px; font-weight: 500; color: var(--color-text-secondary); }
-  .progress { flex: 1; height: 6px; background: var(--color-background-secondary); border-radius: 3px; overflow: hidden; }
-  .progress-fill { height: 100%; background: var(--color-border-info); border-radius: 3px; transition: width 0.3s; }
-  .src { font-size: 11px; color: var(--color-text-tertiary); font-style: italic; margin-top: 4px; }
+  .score-pill { background: #102231; border-radius: 6px; padding: 6px 14px; font-size: 13px; font-weight: 700; color: #f8c037; min-width: 56px; text-align: center; }
+  .progress { flex: 1; height: 6px; background: #102231; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #3f88c5; border-radius: 3px; transition: width 0.4s ease; }
+  .q-card { background: #102231; border: 1px solid rgba(63,136,197,0.15); border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; }
+  .q-num { font-size: 11px; font-weight: 700; color: #3f88c5; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .q-text { font-size: 16px; font-weight: 700; color: #f4f1ef; line-height: 1.5; margin-bottom: 16px; }
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    background: rgba(63,136,197,0.08);
+    border: 1px solid rgba(63,136,197,0.2);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-family: 'Lato', sans-serif;
+    color: #f4f1ef;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+  .opt-btn:hover:not(.picked) { border-color: #3f88c5; background: rgba(63,136,197,0.15); }
+  .opt-btn.correct { background: rgba(248,192,55,0.12); border-color: #f8c037; color: #f8c037; }
+  .opt-btn.wrong { background: rgba(220,80,70,0.12); border-color: #c0392b; color: #e07a72; }
+  .opt-btn.reveal { background: rgba(248,192,55,0.08); border-color: #f8c037; color: #f8c037; opacity: 0.6; }
+  .opt-btn.picked { cursor: default; }
+  .explain {
+    font-size: 13px;
+    color: #b0c8d8;
+    line-height: 1.65;
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: rgba(30,65,91,0.6);
+    border-left: 3px solid #f8c037;
+    border-radius: 0 8px 8px 0;
+    display: none;
+  }
+  .explain.show { display: block; }
+  .src { font-size: 11px; color: #6a96b0; font-style: italic; margin-top: 6px; }
+  .results {
+    background: #102231;
+    border: 1px solid rgba(248,192,55,0.3);
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+    display: none;
+  }
+  .results.show { display: block; }
+  .results h2 { font-size: 20px; color: #f8c037; margin-bottom: 4px; }
+  .results .big-score { font-size: 48px; font-weight: 700; color: #f4f1ef; margin: 12px 0; }
+  .results .subtitle { font-size: 14px; color: #8badc4; margin-bottom: 16px; }
+  .results .msg { font-size: 14px; color: #b0c8d8; line-height: 1.6; margin-bottom: 20px; }
+  .copy-btn {
+    background: #f8c037;
+    color: #102231;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-size: 14px;
+    font-family: 'Lato', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { background: #fad06a; }
+  .copy-btn:active { transform: scale(0.97); }
+  .copied-toast {
+    font-size: 12px;
+    color: #f8c037;
+    margin-top: 8px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .copied-toast.show { opacity: 1; }
+  .footer { text-align: center; margin-top: 2rem; font-size: 11px; color: #4a7a96; }
 </style>
+</head>
+<body>
 <div class="trivia-wrap">
+  <div class="header">
+    <h1>Data center trivia</h1>
+    <p>Clean Energy Works — All Hands Icebreaker</p>
+  </div>
   <div class="score-bar">
     <span class="score-pill" id="score">0 / 5</span>
     <div class="progress"><div class="progress-fill" id="prog" style="width:0%"></div></div>
   </div>
   <div id="questions"></div>
+  <div class="results" id="results">
+    <h2>Results</h2>
+    <div class="big-score" id="final-score"></div>
+    <div class="subtitle" id="final-label"></div>
+    <div class="msg" id="final-msg"></div>
+    <button class="copy-btn" id="copy-btn">Copy score to share</button>
+    <div class="copied-toast" id="toast">Copied to clipboard</div>
+  </div>
+  <div class="footer">Sources cited per question — Clean Energy Works, April 2026</div>
 </div>
 <script>
 const QS = [
   {
-    q: "Northern Virginia is the largest data center market in the world. What widely cited claim is made about Loudoun County's \"Data Center Alley\"?",
+    q: "Northern Virginia is the largest data center market in the world. What widely cited claim is made about Loudoun County\u2019s \u201CData Center Alley\u201D?",
     opts: [
       "It hosts 50% of all U.S. government servers",
-      "Up to 70% of the world's internet traffic passes through it",
+      "Up to 70% of the world\u2019s internet traffic passes through it",
       "It generates more electricity than any other U.S. county",
       "It contains more fiber optic cable than all of Europe combined"
     ],
     ans: 1,
-    explain: "Loudoun County is widely marketed as carrying up to 70% of global internet traffic — a figure promoted by Virginia's economic development agency and local officials. Independent analysts like TeleGeography have challenged this, estimating the real share is closer to 22%, though Northern Virginia remains the world's largest data center market by a wide margin. Virginia is home to roughly 25% of all U.S. hyperscale data centers.",
+    explain: "Loudoun County is widely marketed as carrying up to 70% of global internet traffic \u2014 a figure promoted by Virginia\u2019s economic development agency and local officials. Independent analysts like TeleGeography have challenged this, estimating the real share is closer to 22%, though Northern Virginia remains the world\u2019s largest data center market by a wide margin. Virginia is home to roughly 25% of all U.S. hyperscale data centers.",
     src: "Virginia Economic Development Partnership; TeleGeography (2025); Synergy Research Group"
   },
   {
-    q: "A single hyperscale data center can draw 100+ megawatts of power. That's roughly equivalent to powering how many homes?",
+    q: "A single hyperscale data center can draw 100+ megawatts of power. That\u2019s roughly equivalent to powering how many homes?",
     opts: [
       "8,000 homes",
       "25,000 homes",
@@ -50,11 +133,11 @@ const QS = [
       "200,000 homes"
     ],
     ans: 2,
-    explain: "A hyperscale facility drawing 100 MW consumes enough electricity to power roughly 80,000 homes. The largest facilities now being planned could draw up to 1.2 gigawatts when complete — enough for nearly a million homes. For perspective, that's a small city's worth of electricity in a single building running 24/7/365.",
+    explain: "A hyperscale facility drawing 100 MW consumes enough electricity to power roughly 80,000 homes. The largest facilities now being planned could draw up to 1.2 gigawatts when complete \u2014 enough for nearly a million homes. For perspective, that\u2019s a small city\u2019s worth of electricity in a single building running 24/7/365.",
     src: "EESI; Congressional Research Service (R48646); Pleiades Strategy (March 2026)"
   },
   {
-    q: "Researchers at the University of California Riverside and Rochester Institute of Technology estimated that every 20 to 50 questions to a large language model like ChatGPT requires roughly the equivalent of what?",
+    q: "Researchers at UC Riverside and Rochester Institute of Technology estimated that every 20 to 50 questions to a large language model like ChatGPT requires roughly the equivalent of what?",
     opts: [
       "A teaspoon of water",
       "A standard 500ml water bottle",
@@ -62,11 +145,11 @@ const QS = [
       "A full bathtub"
     ],
     ans: 1,
-    explain: "Researchers found that approximately every 20 to 50 AI prompts consume the equivalent of a 500ml bottle of water, primarily for cooling the data center servers generating responses. That works out to roughly 10–25 milliliters per prompt. OpenAI CEO Sam Altman offered a much lower figure — about 0.3 milliliters per query — but independent analyses using different water-use assumptions produce numbers that are significantly higher. At 2.5 billion prompts per day across OpenAI alone, even small per-query amounts add up fast.",
+    explain: "Researchers found that approximately every 20 to 50 AI prompts consume the equivalent of a 500ml bottle of water, primarily for cooling the data center servers generating responses. That works out to roughly 10\u201325 milliliters per prompt. OpenAI CEO Sam Altman offered a much lower figure \u2014 about 0.3 milliliters per query \u2014 but independent analyses using different water-use assumptions produce numbers that are significantly higher.",
     src: "Li et al., UC Riverside / Rochester Institute of Technology (2023); IE Insights; Sam Altman (2026)"
   },
   {
-    q: "Meta's $10 billion AI data center in Richland Parish, Louisiana — the largest in the Western Hemisphere — came with a sales tax exemption on GPU equipment that a Sherwood News analysis valued at more than:",
+    q: "Meta\u2019s $10 billion AI data center in Richland Parish, Louisiana \u2014 the largest in the Western Hemisphere \u2014 came with a sales tax exemption on GPU equipment that a Sherwood News analysis valued at more than:",
     opts: [
       "$200 million",
       "$800 million",
@@ -74,11 +157,11 @@ const QS = [
       "$3.3 billion"
     ],
     ans: 3,
-    explain: "Sherwood News calculated that the sales tax breaks Meta received on GPU equipment alone exceeded $3.3 billion — enough to build 33 new high schools, pay all of Louisiana's public school teachers for more than a year, or fund seven years of the State Police budget. To win the project, Louisiana officials rewrote tax law mid-session using an existing bill, with local officials bound by nondisclosure agreements throughout negotiations.",
+    explain: "Sherwood News calculated that the sales tax breaks Meta received on GPU equipment alone exceeded $3.3 billion \u2014 enough to build 33 new high schools, pay all of Louisiana\u2019s public school teachers for more than a year, or fund seven years of the State Police budget. To win the project, Louisiana officials rewrote tax law mid-session, with local officials bound by nondisclosure agreements throughout negotiations.",
     src: "Sherwood News (Dec 2025); NOLA.com (March 2026); LED Louisiana"
   },
   {
-    q: "In 2026, how many state-level data center bills have been filed across the U.S. — and how many states have introduced moratorium bills to pause new construction?",
+    q: "In 2026, how many state-level data center bills have been filed across the U.S. \u2014 and how many states have introduced moratorium bills to pause new construction?",
     opts: [
       "50 bills across 10 states; 3 moratorium bills",
       "150 bills across 20 states; 6 moratorium bills",
@@ -86,7 +169,7 @@ const QS = [
       "500+ bills across all 50 states; 25 moratorium bills"
     ],
     ans: 2,
-    explain: "Over 300 data center bills were filed across more than 30 states in just the first six weeks of the 2026 legislative session — a dramatic shift from years of incentive-driven policy. At least 12 states introduced moratorium bills, and Maine became the first state to pass a statewide moratorium in April 2026. This is bipartisan: Republican senators like Josh Hawley (MO) have opposed data centers on ratepayer protection grounds, while Democratic governors like Illinois' Pritzker have proposed suspending data center tax incentives.",
+    explain: "Over 300 data center bills were filed across more than 30 states in just the first six weeks of the 2026 legislative session \u2014 a dramatic shift from years of incentive-driven policy. At least 12 states introduced moratorium bills, and Maine became the first state to pass a statewide moratorium in April 2026. This is bipartisan: Republican senators like Josh Hawley (MO) have opposed data centers on ratepayer protection grounds, while Democratic governors like Illinois\u2019 Pritzker have proposed suspending data center tax incentives.",
     src: "MultiState (Feb 2026); Good Jobs First (April 2026); CNN (April 2026)"
   }
 ];
@@ -97,29 +180,65 @@ const el = document.getElementById('questions');
 QS.forEach((q, qi) => {
   const card = document.createElement('div');
   card.className = 'q-card';
-  card.innerHTML = `
-    <div class="q-num">Question ${qi+1} of 5</div>
-    <div class="q-text">${q.q}</div>
-    <div class="opts" id="opts-${qi}">
-      ${q.opts.map((o, oi) => `<button class="opt-btn" data-q="${qi}" data-o="${oi}">${o}</button>`).join('')}
-    </div>
-    <div class="explain" id="exp-${qi}">${q.explain}<div class="src">${q.src}</div></div>
-  `;
+  card.innerHTML =
+    '<div class="q-num">Question ' + (qi+1) + ' of 5</div>' +
+    '<div class="q-text">' + q.q + '</div>' +
+    '<div class="opts" id="opts-' + qi + '">' +
+    q.opts.map(function(o, oi) { return '<button class="opt-btn" data-q="' + qi + '" data-o="' + oi + '">' + o + '</button>'; }).join('') +
+    '</div>' +
+    '<div class="explain" id="exp-' + qi + '">' + q.explain + '<div class="src">' + q.src + '</div></div>';
   el.appendChild(card);
 });
 
-document.querySelectorAll('.opt-btn').forEach(btn => {
+const msgs = [
+  { min: 0, label: "Room for growth", msg: "The good news: you\u2019re about to sit through a presentation that covers all of this." },
+  { min: 1, label: "Getting warmer", msg: "A couple right \u2014 the presentation will fill in the rest." },
+  { min: 2, label: "Getting warmer", msg: "Solid start. The details will click once you see the full picture." },
+  { min: 3, label: "Strong showing", msg: "You\u2019re tracking this space. The convergence argument will make sense fast." },
+  { min: 4, label: "Near perfect", msg: "One away from a clean sweep. You\u2019re ready for the deep dive." },
+  { min: 5, label: "Perfect score", msg: "You clearly don\u2019t need the icebreaker. But stick around \u2014 the MOCHA table has your name on it." }
+];
+
+function showResults() {
+  var r = document.getElementById('results');
+  document.getElementById('final-score').textContent = correct + ' / 5';
+  var m = msgs[correct];
+  document.getElementById('final-label').textContent = m.label;
+  document.getElementById('final-msg').textContent = m.msg;
+  r.classList.add('show');
+}
+
+document.querySelectorAll('.opt-btn').forEach(function(btn) {
   btn.addEventListener('click', function() {
-    const qi = +this.dataset.q, oi = +this.dataset.o;
-    const opts = document.querySelectorAll(`#opts-${qi} .opt-btn`);
+    var qi = +this.dataset.q, oi = +this.dataset.o;
+    var opts = document.querySelectorAll('#opts-' + qi + ' .opt-btn');
     if (opts[0].classList.contains('picked')) return;
-    opts.forEach(b => { b.classList.add('picked'); });
+    opts.forEach(function(b) { b.classList.add('picked'); });
     if (oi === QS[qi].ans) { this.classList.add('correct'); correct++; }
     else { this.classList.add('wrong'); opts[QS[qi].ans].classList.add('reveal'); }
     answered++;
-    document.getElementById('score').textContent = `${correct} / ${answered}`;
-    document.getElementById('prog').style.width = `${(answered/5)*100}%`;
-    document.getElementById(`exp-${qi}`).classList.add('show');
+    document.getElementById('score').textContent = correct + ' / ' + answered;
+    document.getElementById('prog').style.width = ((answered/5)*100) + '%';
+    document.getElementById('exp-' + qi).classList.add('show');
+    if (answered === 5) setTimeout(showResults, 600);
+  });
+});
+
+document.getElementById('copy-btn').addEventListener('click', function() {
+  var text = 'Data Center Trivia \u2014 ' + correct + '/5\n';
+  QS.forEach(function(q, i) {
+    var opts = document.querySelectorAll('#opts-' + i + ' .opt-btn');
+    var gotIt = opts[q.ans].classList.contains('correct');
+    text += (gotIt ? '\u2705' : '\u274C') + ' Q' + (i+1);
+    if (i < 4) text += ' ';
+  });
+  text += '\n\nClean Energy Works \u2014 All Hands Icebreaker';
+  navigator.clipboard.writeText(text).then(function() {
+    var toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(function() { toast.classList.remove('show'); }, 2000);
   });
 });
 </script>
+</body>
+</html>
